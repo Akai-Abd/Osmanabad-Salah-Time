@@ -172,5 +172,6 @@ Release metadata for both web and Android OTA updates is tracked in [`version.js
 [MIT License](LICENSE).
 
 <p align="center">
-  <mark>Build by Abdurrahman</mark>
+  <mark>Build by Abdurrahman</mark><br />
+  © 2026 Abdurrahman. All Rights Reserved.
 </p>
