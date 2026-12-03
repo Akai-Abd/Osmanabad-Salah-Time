@@ -39,6 +39,27 @@ export function saveVillage(id) {
     write("village", id);
 }
 
+const THEME_COLORS = {
+    light: "#547FA5",
+    emerald: "#1E7E55",
+    amber: "#9E6C20",
+    dark: "#0F1B27",
+    "emerald-dark": "#0C1A14",
+    "amber-dark": "#1A150D",
+    "maroon-dark": "#1A0D11",
+};
+
+export function notifyFlutterPrefs(theme = getTheme(), lang = getLang()) {
+    if (typeof window !== "undefined" && window.FlutterApp && typeof window.FlutterApp.postMessage === "function") {
+        window.FlutterApp.postMessage(JSON.stringify({
+            type: "prefs",
+            themeColor: THEME_COLORS[theme] || "#547FA5",
+            isDark: theme.includes("dark"),
+            lang: lang || "en",
+        }));
+    }
+}
+
 export function getTheme() { return read("theme", "light"); }
 export function saveTheme(theme) { write("theme", theme); }
 export function applyTheme(theme) {
@@ -46,17 +67,9 @@ export function applyTheme(theme) {
         document.documentElement.setAttribute("data-theme", theme);
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            const colors = {
-                light: "#547FA5",
-                emerald: "#1E7E55",
-                amber: "#9E6C20",
-                dark: "#0F1B27",
-                "emerald-dark": "#0C1A14",
-                "amber-dark": "#1A150D",
-                "maroon-dark": "#1A0D11",
-            };
-            meta.setAttribute("content", colors[theme] || "#547FA5");
+            meta.setAttribute("content", THEME_COLORS[theme] || "#547FA5");
         }
+        notifyFlutterPrefs(theme, getLang());
     }
 }
 

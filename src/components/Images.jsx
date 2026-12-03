@@ -69,6 +69,7 @@ function Images() {
   }, []);
 
   function clamp(v) {
+    if (!box.current || !img.current) return v;
     const cw = box.current.clientWidth;
     const ch = box.current.clientHeight;
     const minX = Math.min(0, cw - cw * v.s);
@@ -235,11 +236,15 @@ function Images() {
         </div>
       ) : (
         <div className="tt-poster-view">
+          {village && village.offset !== 0 && <p className="hint">{t("posterCityNote")}</p>}
           <img className="tt-image" src={src} alt={t("m" + month)} onClick={openViewer} />
           <p className="hint">{t("tapToZoom")}</p>
         </div>
       )}
 
+      {village && village.offset !== 0 && viewMode === "table" && (
+        <p className="hint">{t("posterCityNote")}</p>
+      )}
       <a className="pdf-btn" href={`/timetable/namaz-waqt-${lang}.pdf`} download>
         <Download size={18} /> {t("downloadPdf")}
       </a>

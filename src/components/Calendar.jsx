@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { hijriFormat, hijriIsEstimated } from "../utils/hijri";
+import { hijriFormat, hijriIsEstimated, hijriParts } from "../utils/hijri";
 import { useLang } from "../utils/i18n";
 
 const noon = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
@@ -9,25 +9,27 @@ const addDays = (d, n) => {
   x.setDate(x.getDate() + n);
   return x;
 };
-const hDay = (d) => Number(hijriFormat(d, { day: "numeric" }));
-const monthStart = (d) => addDays(d, -(hDay(d) - 1));
+const monthStart = (d) => addDays(d, -(hijriParts(d).day - 1));
 
 function monthLength(start) {
+  const startMonth = hijriParts(start).month;
   let n = 1;
-  while (n < 31 && hDay(addDays(start, n)) !== 1) n++;
+  while (n < 30 && hijriParts(addDays(start, n)).month === startMonth) n++;
   return n;
 }
 
-function Calendar() {
+function Calendar({ onPickDate }) {
   const { lang, t } = useLang();
   const today = noon(new Date());
-  const [start, setStart] = useState(monthStart(today));
+  const currentStart = monthStart(today);
+  const [start, setStart] = useState(currentStart);
 
   const Prev = lang === "ur" ? ChevronRight : ChevronLeft;
   const Next = lang === "ur" ? ChevronLeft : ChevronRight;
 
   const len = monthLength(start);
   const end = addDays(start, len - 1);
+  const isCurrentMonth = start.toDateString() === currentStart.toDateString();
 
   const cells = [];
   for (let i = 0; i < start.getDay(); i++) cells.push(null);
@@ -53,6 +55,14 @@ function Calendar() {
         </button>
       </div>
 
+      {!isCurrentMonth && (
+        <div className="cal-reset-row">
+          <button type="button" className="cal-today-btn" onClick={() => setStart(currentStart)}>
+            {t("today")}
+          </button>
+        </div>
+      )}
+
       <div className="cal-grid">
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <div key={i} className="cal-head">{t("wd" + i)}</div>
@@ -61,13 +71,15 @@ function Calendar() {
           c === null ? (
             <div key={i} />
           ) : (
-            <div
+            <button
               key={i}
+              type="button"
+              onClick={() => onPickDate && onPickDate(c.date)}
               className={c.date.toDateString() === today.toDateString() ? "cal-cell today" : "cal-cell"}
             >
               <span>{c.h}</span>
               <small>{c.date.getDate()}</small>
-            </div>
+            </button>
           )
         )}
       </div>

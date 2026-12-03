@@ -1,9 +1,22 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { version as APP_VERSION } from "../../version.json";
 import { villages } from "../data/villages";
 import { SHOW_CREDIT } from "../data/config";
 import { getVillage, saveVillage, getTheme, saveTheme, applyTheme } from "../utils/settings";
+import { saveHijriOverrides } from "../utils/hijri";
 import { useLang } from "../utils/i18n";
+
+function isNewerVersion(current, remote) {
+  const parse = (v) => String(v || "").replace(/^[^\d]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const c = parse(current);
+  const r = parse(remote);
+  const len = Math.max(c.length, r.length);
+  for (let i = 0; i < len; i++) {
+    if ((r[i] || 0) > (c[i] || 0)) return true;
+    if ((r[i] || 0) < (c[i] || 0)) return false;
+  }
+  return false;
+}
 
 function Settings() {
   const { lang, setLang, t } = useLang();
@@ -11,6 +24,18 @@ function Settings() {
   const [theme, setTheme] = useState(getTheme());
   const [checking, setChecking] = useState(false);
   const [updateStatus, setUpdateStatus] = useState("");
+  const nativeTimerRef = useRef(null);
+
+  useEffect(() => {
+    window.__onFlutterUpdateCheckDone = () => {
+      clearTimeout(nativeTimerRef.current);
+      setChecking(false);
+    };
+    return () => {
+      clearTimeout(nativeTimerRef.current);
+      delete window.__onFlutterUpdateCheckDone;
+    };
+  }, []);
 
   const village = villages.find((v) => v.id === villageId);
 
@@ -23,35 +48,43 @@ function Settings() {
 
     if (window.FlutterApp && typeof window.FlutterApp.postMessage === "function") {
       window.FlutterApp.postMessage("checkUpdate");
-      setTimeout(() => setChecking(false), 2000);
+      clearTimeout(nativeTimerRef.current);
+      nativeTimerRef.current = setTimeout(() => setChecking(false), 12000);
       return;
     }
 
     try {
-      let hasUpdate = false;
+      let swUpdate = false;
       if ("serviceWorker" in navigator) {
         try {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg) {
             await reg.update();
-            hasUpdate = Boolean(reg.installing || reg.waiting);
+            swUpdate = Boolean(reg.installing || reg.waiting);
           }
         } catch {
           // Fall back to version.json check when SW update check fails.
         }
       }
 
-      if (!hasUpdate) {
+      let remoteNewer = false;
+      try {
         const res = await fetch(
           "https://raw.githubusercontent.com/Akai-Abd/Osmanabad-Salah-Time/main/version.json",
           { cache: "no-store" }
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        hasUpdate = Boolean(data.version && data.version !== APP_VERSION);
+        if (data.hijri_starts) saveHijriOverrides(data.hijri_starts);
+        remoteNewer = isNewerVersion(APP_VERSION, data.version);
+      } catch {
+        if (!swUpdate) {
+          setUpdateStatus(t("updateCheckFailed"));
+          return;
+        }
       }
 
-      if (hasUpdate) {
+      if (swUpdate) {
         if ("caches" in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map((k) => caches.delete(k)));
@@ -60,9 +93,14 @@ function Settings() {
         return;
       }
 
-      setUpdateStatus(`App is up to date (v${APP_VERSION}).`);
+      if (remoteNewer) {
+        setUpdateStatus(t("updatePending"));
+        return;
+      }
+
+      setUpdateStatus(t("upToDate", { v: APP_VERSION }));
     } catch {
-      setUpdateStatus("Could not reach update server.");
+      setUpdateStatus(t("updateCheckFailed"));
     } finally {
       setChecking(false);
     }

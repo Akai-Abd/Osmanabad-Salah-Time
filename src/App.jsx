@@ -19,6 +19,7 @@ const validTab = (id) => (tabs.some((x) => x.id === id) ? id : "home");
 function Shell() {
   const { lang, setLang, t } = useLang();
   const [page, setPage] = useState(validTab(window.history.state && window.history.state.tab));
+  const [selectedDate, setSelectedDate] = useState(null);
 
   useEffect(() => {
     applyTheme(getTheme());
@@ -66,9 +67,16 @@ function Shell() {
       </header>
 
       <div key={page} className="page">
-        {page === "home" && <Home />}
+        {page === "home" && <Home selectedDate={selectedDate} onSelectDate={setSelectedDate} />}
         {page === "timetable" && <Images />}
-        {page === "calendar" && <Calendar />}
+        {page === "calendar" && (
+          <Calendar
+            onPickDate={(date) => {
+              setSelectedDate(date);
+              go("home");
+            }}
+          />
+        )}
         {page === "settings" && <Settings />}
       </div>
 

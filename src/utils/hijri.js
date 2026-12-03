@@ -9,10 +9,44 @@ const DAY = 86400000;
 
 const dayNumber = (y, m, d) => Math.floor(Date.UTC(y, m, d) / DAY);
 
-const starts = HIJRI_MONTH_STARTS.map((s) => {
-    const [y, m, d] = s.start.split("-").map(Number);
-    return { ...s, day: dayNumber(y, m - 1, d) };
-}).sort((a, b) => a.day - b.day);
+const OVERRIDE_KEY = "hijriOverrides";
+
+function loadStarts() {
+    const map = new Map();
+    for (const s of HIJRI_MONTH_STARTS) {
+        map.set(`${s.year}-${s.month}`, s);
+    }
+    try {
+        const raw = localStorage.getItem(OVERRIDE_KEY);
+        if (raw) {
+            for (const s of JSON.parse(raw)) {
+                if (s && s.year && s.month && /^\d{4}-\d{2}-\d{2}$/.test(s.start)) {
+                    map.set(`${s.year}-${s.month}`, { year: Number(s.year), month: Number(s.month), start: s.start });
+                }
+            }
+        }
+    } catch {
+        // Ignore malformed or unavailable localStorage overrides.
+    }
+    return [...map.values()]
+        .map((s) => {
+            const [y, m, d] = s.start.split("-").map(Number);
+            return { ...s, day: dayNumber(y, m - 1, d) };
+        })
+        .sort((a, b) => a.day - b.day);
+}
+
+let starts = loadStarts();
+
+export function saveHijriOverrides(list) {
+    if (!Array.isArray(list)) return;
+    try {
+        localStorage.setItem(OVERRIDE_KEY, JSON.stringify(list));
+    } catch {
+        // Ignore storage quota/availability errors.
+    }
+    starts = loadStarts();
+}
 
 // Jis tarikh ka data file me nahi, uske liye andaaza
 function calculated(date) {
@@ -29,7 +63,7 @@ function calculated(date) {
     return { day: get("day"), month: get("month"), year: get("year") };
 }
 
-function hijriParts(date) {
+export function hijriParts(date) {
     const today = dayNumber(date.getFullYear(), date.getMonth(), date.getDate());
     for (let i = starts.length - 1; i >= 0; i--) {
         if (starts[i].day <= today) {

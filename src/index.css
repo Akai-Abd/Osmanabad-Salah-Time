@@ -836,8 +836,29 @@ body {
     text-align: center;
     display: flex;
     flex-direction: column;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
     box-shadow: var(--shadow-sm);
     transition: transform 0.15s ease;
+}
+
+.cal-reset-row {
+    display: flex;
+    justify-content: center;
+    margin: -4px 0 10px;
+}
+
+.cal-today-btn {
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .cal-cell:active {

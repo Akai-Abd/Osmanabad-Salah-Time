@@ -1,6 +1,6 @@
 import { formatTime } from "../utils/formatTime";
 
-function PrayerCard({ name, time, Icon, isCurrent, isNext, isPast, t }) {
+function PrayerCard({ name, time, Icon, isCurrent, isNext, isPast, badge, t }) {
     let status = "";
     if (isCurrent) status = "current";
     else if (isNext) status = "next";
@@ -18,6 +18,7 @@ function PrayerCard({ name, time, Icon, isCurrent, isNext, isPast, t }) {
                     <span className="prayer-name">{name}</span>
                     {isCurrent && <span className="prayer-tag current">{t ? t("current") : "Active"}</span>}
                     {isNext && <span className="prayer-tag next">{t ? t("upcoming") : "Next"}</span>}
+                    {badge && <span className="prayer-tag next">{badge}</span>}
                 </div>
             </div>
             <div className="prayer-right">

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test tests/core.test.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "build:apk": "npm run build && rm -rf flutter_app/assets/dist && cp -r dist flutter_app/assets/ && cd flutter_app && flutter build apk --release"

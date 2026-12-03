@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.0.2-blue" alt="Version 1.0.2" />
+  <img src="https://img.shields.io/badge/Version-1.0.3-blue" alt="Version 1.0.3" />
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite" />
   <img src="https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white" alt="PWA Ready" />
@@ -78,7 +78,7 @@ Timings adapt automatically based on verified district offsets from Osmanabad ci
 ├── flutter_app/          # Flutter Android wrapper (local WebView server & OTA updater)
 │   ├── lib/              # main.dart (HTTP server + JS bridge), updater.dart (OTA updates)
 │   ├── test/             # Widget & updater unit tests
-│   └── pubspec.yaml      # Flutter dependencies & app version (1.0.2+3)
+│   └── pubspec.yaml      # Flutter dependencies & app version (1.0.3+4)
 ├── public/
 │   ├── icons/            # App icons (192px, 512px, maskable, apple-touch)
 │   ├── timetable/        # Monthly timetable posters (en, hi, ur) & PDF files

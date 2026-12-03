@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { translations } from "../data/translations";
-import { getLang, saveLang } from "./settings";
+import { getLang, notifyFlutterPrefs, saveLang } from "./settings";
 
 const LangContext = createContext(null);
 
@@ -10,6 +10,7 @@ export function LangProvider({ children }) {
     useEffect(() => {
         document.documentElement.lang = lang || "en";
         document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+        notifyFlutterPrefs(undefined, lang);
     }, [lang]);
 
     function setLang(l) {

@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'updater.dart';
+
+const MethodChannel _nativeChannel = MethodChannel('com.osmanabad.salahtime/native');
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,14 +46,36 @@ class _SalahWebViewPageState extends State<SalahWebViewPage> {
   HttpServer? _server;
   WebViewController? _controller;
   bool _isLoading = true;
+  bool _didStartupCheck = false;
+  Color _bgColor = const Color(0xFF547FA5);
+  String _lang = 'en';
 
   @override
   void initState() {
     super.initState();
     _startServerAndLoad();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) checkAppUpdate(context);
-    });
+  }
+
+  Color _parseHexColor(String hex, Color fallback) {
+    final cleaned = hex.replaceFirst('#', '');
+    if (cleaned.length != 6) return fallback;
+    final val = int.tryParse('FF$cleaned', radix: 16);
+    return val != null ? Color(val) : fallback;
+  }
+
+  Future<void> _openBundledPdf(String urlPath) async {
+    try {
+      final assetKey = 'assets/dist$urlPath';
+      final data = await rootBundle.load(assetKey);
+      final bytes = data.buffer.asUint8List();
+      final filename = urlPath.split('/').last;
+      await _nativeChannel.invokeMethod('openPdf', {
+        'filename': filename,
+        'bytes': bytes,
+      });
+    } catch (e) {
+      debugPrint('Failed to open PDF $urlPath: $e');
+    }
   }
 
   Future<void> _startServerAndLoad() async {
@@ -91,22 +116,61 @@ class _SalahWebViewPageState extends State<SalahWebViewPage> {
 
       final controller = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..setBackgroundColor(const Color(0xFF547FA5))
+        ..setBackgroundColor(_bgColor)
         ..setOnConsoleMessage((message) {
           debugPrint('JS: [${message.level.name}] ${message.message}');
         })
         ..setNavigationDelegate(
           NavigationDelegate(
+            onNavigationRequest: (NavigationRequest request) {
+              final uri = Uri.tryParse(request.url);
+              if (uri != null &&
+                  uri.host == '127.0.0.1' &&
+                  uri.path.toLowerCase().endsWith('.pdf')) {
+                _openBundledPdf(uri.path);
+                return NavigationDecision.prevent;
+              }
+              return NavigationDecision.navigate;
+            },
             onPageFinished: (_) {
-              if (mounted) setState(() => _isLoading = false);
+              if (!mounted) return;
+              setState(() => _isLoading = false);
+              if (!_didStartupCheck) {
+                _didStartupCheck = true;
+                checkAppUpdate(context, lang: _lang);
+              }
             },
           ),
         )
         ..addJavaScriptChannel(
           'FlutterApp',
-          onMessageReceived: (JavaScriptMessage message) {
-            if (message.message == 'checkUpdate' && mounted) {
-              checkAppUpdate(context, manual: true);
+          onMessageReceived: (JavaScriptMessage message) async {
+            final msg = message.message;
+            if (msg == 'checkUpdate' && mounted) {
+              await checkAppUpdate(context, manual: true, lang: _lang);
+              _controller?.runJavaScript('window.__onFlutterUpdateCheckDone?.()');
+              return;
+            }
+            if (msg.startsWith('{')) {
+              try {
+                final data = jsonDecode(msg) as Map<String, dynamic>;
+                if (data['type'] == 'prefs') {
+                  final nextLang = (data['lang'] ?? _lang).toString();
+                  final nextColor = _parseHexColor((data['themeColor'] ?? '').toString(), _bgColor);
+                  SystemChrome.setSystemUIOverlayStyle(
+                    SystemUiOverlayStyle(
+                      statusBarColor: nextColor,
+                      statusBarIconBrightness: Brightness.light,
+                    ),
+                  );
+                  if (mounted) {
+                    setState(() {
+                      _lang = nextLang;
+                      _bgColor = nextColor;
+                    });
+                  }
+                }
+              } catch (_) {}
             }
           },
         )
@@ -163,7 +227,7 @@ class _SalahWebViewPageState extends State<SalahWebViewPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF547FA5),
+        backgroundColor: _bgColor,
         body: SafeArea(
           child: Stack(
             children: [

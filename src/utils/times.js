@@ -9,9 +9,8 @@ function shift(time, delta) {
     return `${hh}:${mm}`;
 }
 
-export function getTimesFor(month, day) {
+export function getTimesFor(month, day, delta = getVillageOffset()) {
     const t = getTimes(month, day);
-    const delta = getVillageOffset();
     if (!delta) return t;
     return Object.fromEntries(
         Object.entries(t).map(([name, time]) => [name, shift(time, delta)])
