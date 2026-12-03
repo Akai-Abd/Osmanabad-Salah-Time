@@ -22,6 +22,10 @@
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Static_Assets-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Workers" />
 </p>
 
+<p align="center">
+  <mark>Build by Abdurrahman</mark>
+</p>
+
 ---
 
 ## ✨ Features
