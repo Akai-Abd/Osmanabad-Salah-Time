@@ -2,6 +2,15 @@
 
 All notable changes to **Osmanabad Salah Time** are documented in this file.
 
+## [1.0.4] - 2026-12-04
+
+### Fixed
+- **July 29–31 Asr Timings:** Corrected Osmanabad base Asr timings for July 29 (`5:03` → `5:02`), July 30 (`5:03` → `5:02`), and July 31 (`5:02` → `5:01`) across the schedule data (`src/data/prayerTimes.js`), all monthly poster images (`public/timetable/{en,hi,ur}/7.jpg`), and all downloadable PDFs (`public/timetable/namaz-waqt-{en,hi,ur}.pdf`).
+- **Service Worker Cache:** Bumped cache key to `salah-v6` (`public/sw.js`) so offline clients pick up the updated schedule and timetable assets.
+
+### Docs & Release
+- **README Credits:** Added centered author credit and copyright notice to `README.md`, and updated version badges/metadata to `v1.0.4` (`1.0.4+5`).
+
 ## [1.0.3] - 2026-12-03
 
 ### Fixed

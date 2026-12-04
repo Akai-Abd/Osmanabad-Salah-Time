@@ -1,4 +1,4 @@
-const CACHE = "salah-v5";
+const CACHE = "salah-v6";
 
 self.addEventListener("install", () => self.skipWaiting());
 
