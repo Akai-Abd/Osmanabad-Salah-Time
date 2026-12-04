@@ -2,6 +2,12 @@
 
 All notable changes to **Osmanabad Salah Time** are documented in this file.
 
+## [1.0.5] - 2026-12-05
+
+### Changed
+- **App Logo & Icons:** Replaced all PWA/web icons (`public/icons/*.png`) and Android launcher icons (`flutter_app/android/app/src/main/res/mipmap-*/ic_launcher.png`) with the new mihrab, mosque dome, crescent, and 5-prayer-dots logo.
+- **Service Worker Cache:** Bumped cache key to `salah-v7` (`public/sw.js`) so offline PWA clients pick up the updated icons.
+
 ## [1.0.4] - 2026-12-04
 
 ### Fixed
